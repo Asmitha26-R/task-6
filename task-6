@@ -1,0 +1,79 @@
+-- Task 6: Subqueries and Nested Queries
+-- Using MySQL syntax (works for SQLite with minor changes)
+
+-- 1. Find employees who earn more than the average salary of all employees
+SELECT emp_id, emp_name, salary
+FROM employees
+WHERE salary > (SELECT AVG(salary) FROM employees);
+
+-- 2. Get all customers who have placed at least one order
+SELECT customer_id, customer_name
+FROM customers
+WHERE customer_id IN (
+    SELECT DISTINCT customer_id
+    FROM orders
+);
+
+-- 3. Find the employee(s) with the highest salary
+SELECT emp_id, emp_name, salary
+FROM employees
+WHERE salary = (SELECT MAX(salary) FROM employees);
+
+-- 4. List products that are priced above the average price in their category
+SELECT product_id, product_name, category_id, price
+FROM products p
+WHERE price > (
+    SELECT AVG(price)
+    FROM products
+    WHERE category_id = p.category_id
+);
+
+-- 5. Display orders along with customer names using a subquery in FROM clause (derived table)
+SELECT o.order_id, o.order_date, c.customer_name
+FROM orders o
+JOIN (
+    SELECT customer_id, customer_name
+    FROM customers
+) c ON o.customer_id = c.customer_id;
+
+-- 6. Find suppliers who supply more than 5 products
+SELECT supplier_id, supplier_name
+FROM suppliers
+WHERE supplier_id IN (
+    SELECT supplier_id
+    FROM products
+    GROUP BY supplier_id
+    HAVING COUNT(*) > 5
+);
+
+-- 7. Get all products whose price is higher than any product supplied by supplier_id = 2
+SELECT product_id, product_name, price
+FROM products
+WHERE price > ANY (
+    SELECT price
+    FROM products
+    WHERE supplier_id = 2
+);
+
+-- 8. List customers who have never placed an order (using NOT EXISTS)
+SELECT c.customer_id, c.customer_name
+FROM customers c
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM orders o
+    WHERE o.customer_id = c.customer_id
+);
+
+-- 9. Find orders with total amount greater than the average order total
+SELECT order_id, total_amount
+FROM orders
+WHERE total_amount > (
+    SELECT AVG(total_amount) FROM orders
+);
+
+-- 10. Show product name and category name using a subquery in SELECT
+SELECT product_name,
+       (SELECT category_name
+        FROM categories
+        WHERE categories.category_id = products.category_id) AS category_name
+FROM products;
